@@ -26,30 +26,28 @@ class Detector:
          self.action = action
 
       def detects(self):
-        if not self.action:
+        if not self.actions:
             raise ValueError("Actions not in the list to detect")
         pass
 
 class PoseDetector(Detector):
       def detects(self):
-         super().detects()
          for i in range (len(self.action)):
              if self.action[i] == "shrug":
                  print("Shrug Detected")
-             elif self.action[i] == "arms_crossed":
+             elif self.action[i] == "arm_crossed":
                  print("Arms Crossed Detected")
 
 
 class HandDetector(Detector):
        def detects(self):
-           super().detects()
            for i in range(len(self.action)):
                if self.action[i] == "hands_up":
                    print("Hands Up Detected")
                if self.action[i] == "facepalm":
                    print("Face Palm Detected")
 
-class Meme():
+class Meme(HandDetector, PoseDetector):
     def meme(self):
   
   
@@ -57,17 +55,8 @@ class Meme():
 
 
 def main():
-    ##cam = Kamera()
+    cam = Kamera()
     poses = ["hands_up", "facepalm", "shrug", "arms_crossed"]
     detect = Detector(poses)
-    hand = HandDetector(poses)
-    pose = PoseDetector(poses)
-
-    hand.detects()
-    pose.detects()
-
-    
-
-
-if __name__ == "__main__":
+    if __name__ == "__main__":
         main()
