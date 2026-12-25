@@ -19,18 +19,20 @@ class Kamera:
         self.camera = cv2.VideoCapture(0)
 
     def cameras(self, detectors):
+        
         while True:
             success, frame = self.camera.read()
 
             if not success:
                 break
 
+            timestamp_ms = detectors[0].convert_Time()
             rgb_frame = cv2.cvtColor(
                 frame, cv2.COLOR_BGR2RGB
             )
 
             for detector in detectors:
-                detector.detects(rgb_frame)
+                detector.detects(rgb_frame,timestamp_ms)
 
             cv2.imshow("My camera", frame)
 
@@ -74,9 +76,8 @@ class PoseDetector(Detector):
 
         self.detector = PoseLandmarker.create_from_options(option)
 
-    def detects(self, frames):
+    def detects(self, frames,timestamp_ms):
         mp_image = self.convert_Image(frames)
-        timestamp_ms = self.convert_Time()
 
         results = self.detector.detect_for_video(
             mp_image,
@@ -99,9 +100,8 @@ class HandDetector(Detector):
 
         self.detector = HandLandmarker.create_from_options(option)
 
-    def detects(self, frames):
+    def detects(self, frames, timestamp_ms):
         mp_image = self.convert_Image(frames)
-        timestamp_ms = self.convert_Time()
 
         result = self.detector.detect_for_video(
             mp_image,
