@@ -3,12 +3,11 @@ import cv2
 import time
 import mediapipe as mp
 
-
-# MediaPipe aliases
 BaseOption = mp.tasks.BaseOptions
 PoseLandmarker = mp.tasks.vision.PoseLandmarker
 PoseLandmarkerOptions = mp.tasks.vision.PoseLandmarkerOptions
 VisionRunningMode = mp.tasks.vision.RunningMode
+PoseLandmark = mp.tasks.vision.PoseLandmark
 
 HandLandmarker = mp.tasks.vision.HandLandmarker
 HandLandmarkerOptions = mp.tasks.vision.HandLandmarkerOptions
@@ -83,8 +82,15 @@ class PoseDetector(Detector):
             mp_image,
             timestamp_ms
         )
+        if results.pose_landmarks:
 
-        print("Pose Detector Landmarks:", results.pose_landmarks)
+            landmark = results.pose_landmarks[0]
+            left_shoulder = landmark[PoseLandmark.LEFT_SHOULDER]
+            right_shoulder = landmark[PoseLandmark.RIGHT_SHOULDER]
+            left_wrist = landmark[PoseLandmark.LEFT_WRIST]
+            right_wrist = landmark[PoseLandmark.RIGHT_WRIST ]
+            if left_wrist.y < left_shoulder.y and right_wrist.y < right_shoulder.y:
+                 print("Hands Up Detected")
 
 
 class HandDetector(Detector):
@@ -101,14 +107,26 @@ class HandDetector(Detector):
         self.detector = HandLandmarker.create_from_options(option)
 
     def detects(self, frames, timestamp_ms):
+        
         mp_image = self.convert_Image(frames)
 
         result = self.detector.detect_for_video(
             mp_image,
             timestamp_ms
         )
+        if result.hand_landmarks:
+            hand_landmarks = result.hand_landmarks[0]
+            wrist = hand_landmarks[0]
+            index = hand_landmarks[5]
+            middle = hand_landmarks[9]
+            ring_finger = hand_landmarks[13]
+            pinky_finger = hand_landmarks[17]
+            palm_x = (wrist.x + index.x + middle.x + ring_finger.x + pinky_finger.x)/5
+            palm_y = (wrist.y + index.y + middle.y + ring_finger.y + pinky_finger.y)/5
 
-        print("Hand Detector Landmarks:", result.hand_landmarks)
+        
+
+                        
 
 
 class Meme:
